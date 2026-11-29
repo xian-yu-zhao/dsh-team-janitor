@@ -1,6 +1,19 @@
 # Changelog
 
-All notable changes to `dsh-team-janitor`. 2.0.0 is the first release that changes the tool surface: `team_sweep` is gone.
+All notable changes to `@xian-yu-zhao/dsh-team-janitor`. 2.0.0 is the first release that changes the tool surface: `team_sweep` is gone.
+
+## 2.2.0 — scoped npm name
+
+### Changed
+
+- **The package is `@xian-yu-zhao/dsh-team-janitor`.** It is published to the public registry under the author's scope with `publishConfig.access=public` in `package.json`, so `npm publish` needs no `--access` flag and the package can never be published by accident as restricted.
+- **The plugin row id did not move.** `cordis.patch.yml` still inserts `id: team-janitor`, so per-row config written for earlier releases keeps applying after the upgrade; only `name:` (the package specifier) is now scoped.
+- **The Web module id follows the package name** (`client.js`: `id: '@xian-yu-zhao/dsh-team-janitor'`), matching the convention every other DSH client bundle follows.
+- **The unscoped `dsh-team-janitor` (≤ 1.1.5) is deprecated.** Install the scoped name instead; the tool names, their schemas and the on-disk results file (`<DSH_HOME>/team-janitor/results.json`) are unchanged, so no data migration is needed.
+
+### Testing
+
+- Packaging assertions now pin the scoped name, `publishConfig.access`, the patch `name:` and the client module id to the same string, so a future rename cannot leave one of them stale. No runtime behaviour changed in this release.
 
 ## 2.1.0 — results survive a restart
 

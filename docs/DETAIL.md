@@ -2,7 +2,7 @@
 
 一句话：**只归档、不删除；可恢复；看得到子代理结束后的结果。**
 
-从 npm 安装（`plugin_manager install_bundle dsh-team-janitor`），或克隆本仓库后在 DSH 的 **Plugins → Add plugin** 选择文件夹（本地开发直接用 `link:D:\path\to\dsh-team-janitor`）。插件给调用方（树根或任意能派活的子代理）提供三个模型工具，全部只作用于**调用者自己的子树**：
+从 npm 安装（`plugin_manager install_bundle @xian-yu-zhao/dsh-team-janitor`），或克隆本仓库后在 DSH 的 **Plugins → Add plugin** 选择文件夹（本地开发直接用 `link:D:\path\to\dsh-team-janitor`）。插件给调用方（树根或任意能派活的子代理）提供三个模型工具，全部只作用于**调用者自己的子树**：
 
 | 工具 | 作用 |
 |---|---|
@@ -62,7 +62,7 @@
 ```yaml
 - insert:
     - id: team-janitor
-      name: 'dsh-team-janitor'
+      name: '@xian-yu-zhao/dsh-team-janitor'
       config:
         persistResults: false
 ```
@@ -129,7 +129,7 @@
 
 ```sh
 npm run check   # 两个半球做语法检查
-npm test        # 195 项断言，跑在假的 Cordis context 上
+npm test        # 200 项断言，跑在假的 Cordis context 上
 npm run verify  # 两者都跑
 ```
 

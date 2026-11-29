@@ -9,9 +9,12 @@
 #
 #   - insert:
 #       - id: team-janitor
-#         name: 'dsh-team-janitor'
+#         name: '@xian-yu-zhao/dsh-team-janitor'
 #         config: {}
+#
+# The row id stays `team-janitor` across the package rename, so per-row config
+# written for older releases keeps applying after the upgrade.
 - insert:
     - id: team-janitor
-      name: 'dsh-team-janitor'
+      name: '@xian-yu-zhao/dsh-team-janitor'
       config: {}

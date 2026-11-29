@@ -1,10 +1,10 @@
-# dsh-team-janitor
+# @xian-yu-zhao/dsh-team-janitor
 
 Result-aware team cleanup for DeepSeek Harness (DSH): close a used-up subagent by **archiving** its session — nothing is deleted and `team_restore` brings it back — and read **how each run ended** (`done` / `failed` / `refused` / `aborted`) together with the member's last words, which `list_agents` cannot tell you.
 
 *中文定位：把用完的子代理「归档关闭」而不是删除——随时可恢复；同时补上 `list_agents` 的缺口，看得到每个成员结束后的结果（完成 / 失败 / 拒答 / 中止）与收尾原话。*
 
-`dsh-team-janitor` · **2.0.0** · MIT · Host ESM module + small Web half · DSH 44.7.0 (`@deepseek-ai/dsh-subagent` 0.2.2-rc.5)
+`@xian-yu-zhao/dsh-team-janitor` · **2.2.0** · [npm](https://www.npmjs.com/package/@xian-yu-zhao/dsh-team-janitor) · MIT · Host ESM module + small Web half · DSH 44.7.0 (`@deepseek-ai/dsh-subagent` 0.2.2-rc.5)
 
 > ⭐ **Star 一下，让我假装自己是个有影响力的开源作者。** — 一个 star 就是作者今天的好心情，右上角点一下只需两秒。
 
@@ -22,23 +22,25 @@ Three gaps this plugin fills, model-side:
 
 ```sh
 # Recommended: install the bundle into the current DSH profile
-plugin_manager install_bundle dsh-team-janitor
+plugin_manager install_bundle @xian-yu-zhao/dsh-team-janitor
 
 # Or fetch the package with the npm CLI first, then load the same bundle
-npm install dsh-team-janitor
+npm install @xian-yu-zhao/dsh-team-janitor
 ```
 
 | Source | `target` value | Notes |
 |--------|----------------|-------|
-| npm / DSH plugin manager | `dsh-team-janitor` | Recommended; loads the bundle into the current profile |
+| npm / DSH plugin manager | `@xian-yu-zhao/dsh-team-janitor` | Recommended; loads the bundle into the current profile |
 | GitHub or a local clone | `link:D:\path\to\dsh-team-janitor` | Repo checkout, no npm round-trip; re-install after editing |
-| A downloaded tarball | `file:C:\path\to\dsh-team-janitor-2.1.0.tgz` | Handy for offline machines |
+| A downloaded tarball | `file:C:\path\to\xian-yu-zhao-dsh-team-janitor-2.2.0.tgz` | Handy for offline machines |
 
 Or clone/download this repository and in DSH: **Plugins → Add plugin**, selecting the folder.
 
+Upgrading from the old name: the package moved to `@xian-yu-zhao/dsh-team-janitor` in 2.2.0, and the unscoped `dsh-team-janitor` (≤ 1.1.5) is deprecated in its favour. Reinstall with the scoped target; the tool names and the plugin row id (`team-janitor`) are unchanged, so existing per-row config keeps applying.
+
 After editing a linked checkout you do **not** need a full restart: disabling and re-enabling the plugin (`plugin_manager set_plugin … enabled=false`, then `enabled=true`) re-imports the Host half. A full DSH restart works too.
 
-**中文说明：** 首选 `plugin_manager install_bundle dsh-team-janitor`；本地开发用 `link:` 指向仓库目录。改完代码用两种办法之一让它生效：在 **Plugins** 里把插件禁用再启用（`plugin_manager set_plugin`，等价热重载），或者完全退出并重启 DSH。
+**中文说明：** 首选 `plugin_manager install_bundle @xian-yu-zhao/dsh-team-janitor`；本地开发用 `link:` 指向仓库目录。旧的无 scope 名称 `dsh-team-janitor`（≤ 1.1.5）已弃用，换成带 scope 的名称重装即可——工具名与插件行 id `team-janitor` 都没变，原来的逐行配置继续生效。改完代码用两种办法之一让它生效：在 **Plugins** 里把插件禁用再启用（`plugin_manager set_plugin`，等价热重载），或者完全退出并重启 DSH。
 
 ## Requirements
 
@@ -102,7 +104,7 @@ Competitors, as described on their own intro pages (介绍页，未读源码核�
 
 | Project | Deletes files | Rewrites the session log | Reversible | Reports the end reason | Dependencies |
 |---------|---------------|--------------------------|------------|------------------------|--------------|
-| `dsh-team-janitor` (this) | No — archive only | No | Yes, `team_restore` (optionally + `prompt`) | Yes — `done`/`failed`/`refused`/`aborted` + last words, `unknown` when unobserved | Zero npm deps, no `@deepseek-ai` imports |
+| `@xian-yu-zhao/dsh-team-janitor` (this) | No — archive only | No | Yes, `team_restore` (optionally + `prompt`) | Yes — `done`/`failed`/`refused`/`aborted` + last words, `unknown` when unobserved | Zero npm deps, no `@deepseek-ai` imports |
 | `heiheiha798/dsh-plugin-subagent-delete` | Yes — deletes the session directory and the DB records | Deletes the records instead of rewriting | No | 介绍页未提及 | 据介绍页未说明（ships HTTP routes） |
 | `dogbotowo-oss/dsh-agent-manager` | Moves to a recycle bin | Yes — writes a tombstone into the session log | Via its recycle bin | 介绍页未提及 | 据介绍页未说明（Web panel + offline CLI） |
 | `SpaceRelay/dsh-subagent-control` | No | No | Not applicable | 介绍页未提及（只介绍了 list / message / interrupt） | 据介绍页未说明 |
@@ -120,7 +122,7 @@ Things to know before installing:
 
 ## Deep mechanics
 
-Closing is `archiveSession(id, { stopActivity: true })` → the registry writes a durable archive and requests a stop of the session's own turn plus running descendants; wake-up blocking is DSH's built-in session gate (self-archived + managed-ancestor admission), so the plugin adds no gate. Results come from the **observe-only** `subagent/end` event (`{ runId, id, stopReason, lastAssistantMessage }`), held in a 256-entry FIFO cache, mirrored to `<DSH_HOME>/team-janitor/results.json` (atomic temp+rename, ~500ms coalesced writes, corrupt files quarantined to `results.json.corrupt`) and invalidated on restore; `stopReason` is `completed | aborted | error | max-tokens | refusal` (merge-extensible), and anything else projects to `unknown`. The `when` gate is evaluated per model step from the live agent (`tools.resolve`), and the hygiene sentence re-applies it because request-time context refresh carries no `toolSet`. Full detail — status table, store format, settlement semantics, gate evidence, limits — lives in [docs/DETAIL.md](docs/DETAIL.md); the zero-dependency test suite runs with `npm run verify` (195 checks).
+closing is `archiveSession(id, { stopActivity: true })` → the registry writes a durable archive and requests a stop of the session's own turn plus running descendants; wake-up blocking is DSH's built-in session gate (self-archived + managed-ancestor admission), so the plugin adds no gate. Results come from the **observe-only** `subagent/end` event (`{ runId, id, stopReason, lastAssistantMessage }`), held in a 256-entry FIFO cache, mirrored to `<DSH_HOME>/team-janitor/results.json` (atomic temp+rename, ~500ms coalesced writes, corrupt files quarantined to `results.json.corrupt`) and invalidated on restore; `stopReason` is `completed | aborted | error | max-tokens | refusal` (merge-extensible), and anything else projects to `unknown`. The `when` gate is evaluated per model step from the live agent (`tools.resolve`), and the hygiene sentence re-applies it because request-time context refresh carries no `toolSet`. Full detail — status table, store format, settlement semantics, gate evidence, limits — lives in [docs/DETAIL.md](docs/DETAIL.md); the zero-dependency test suite runs with `npm run verify` (200 checks).
 
 **中文说明：** 归档 + 内置闸门、`subagent/end` 观察式结果缓存（256 条 FIFO、落盘到 `<DSH_HOME>/team-janitor/results.json`、恢复即失效、损坏文件改名隔离）、`when` 按步骤求值且提示语二次复检——细节与自检说明见 [docs/DETAIL.md](docs/DETAIL.md)。
 
@@ -128,6 +130,7 @@ Closing is `archiveSession(id, { stopActivity: true })` → the registry writes 
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 
+- **2.2.0** — Scoped npm name: the package is now `@xian-yu-zhao/dsh-team-janitor`, published public (`publishConfig.access=public`). Same code, same three tools, same plugin row id `team-janitor`; only the install target, the Web module id and the tarball filename change. The unscoped `dsh-team-janitor` (≤ 1.1.5) is deprecated in favour of this name.
 - **2.1.0** — Results now survive a restart: the cache is mirrored to `<DSH_HOME>/team-janitor/results.json` (atomic writes, ~500ms coalescing, corrupt files quarantined), so a reloaded plugin still reports `done`/`failed`/`refused`/`aborted` instead of `unknown`. Opt out with `persistResults: false`. Wording fixes: `team_close` no longer says "slot released" (closing does not free capacity), and the competitor table marks unverified cells as 介绍页未提及.
 - **2.0.0** — **Breaking:** `team_sweep` removed (use `team_close`). `team_overview` is now a result view (`done`/`failed`/`refused`/`aborted`/`idle`/`closed`/`unknown`) built from a `subagent/end` result cache instead of residency (2.1.0 made that cache durable). All three tools are gated by `when` (only delegating agents and the tree root), and the three declarations fit in ~1.5k characters. Docs rewritten around "archive, don't delete".
 - **1.1.5** — Correctness pass + a real test suite: fixed a `team_sweep` that could close the caller, sibling rows in `closable`, self-restore, `prompt` on one-shot children, and cancellation reported as a verdict; one settlement poll per call.

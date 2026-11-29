@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency smoke test for dsh-team-janitor 2.0.0.
+ * Zero-dependency smoke test for @xian-yu-zhao/dsh-team-janitor 2.2.0.
  *
  * Runs the Host half against a fake Cordis context (fake `subagents`, `agents`,
  * `workspaceRegistry`, `tools`, `systemPrompt`) and asserts the observable
@@ -647,7 +647,9 @@ ok(!existsSync(join(repo, 'team-janitor')), 'the repository contains no store di
 /* ------------------------------------------------------------------ */
 
 const pkg = JSON.parse(await readFile(join(repo, 'package.json'), 'utf8'))
-eq(pkg.version, '2.1.0', 'the durable store ships as 2.1.0')
+eq(pkg.name, '@xian-yu-zhao/dsh-team-janitor', 'the package ships under the author scope')
+eq(pkg.version, '2.2.0', 'the scoped release ships as 2.2.0')
+eq(pkg.publishConfig?.access, 'public', 'the scoped package publishes public by default')
 eq(pkg.type, 'module', 'package is ESM')
 eq(pkg.dsh?.bundle?.patch, './cordis.patch.yml', 'bundle patch is declared')
 eq(pkg.dsh?.client?.platform, 'web', 'browser half targets the web platform')
@@ -664,6 +666,12 @@ for (const file of ['lib/index.js', 'client.js']) {
 const clientSource = await readFile(join(repo, 'client.js'), 'utf8')
 ok(clientSource.includes('conversation.session.header.actions.subagent.footer'), 'client registers at the sanctioned slot')
 ok(clientSource.includes('archivedSessionIds'), 'client reads the authoritative archived set')
+/* One rename, one source of truth: patch specifier and Web module id must both
+   equal the package name, or a scoped install silently loads the wrong row. */
+const patchSource = await readFile(join(repo, 'cordis.patch.yml'), 'utf8')
+ok(patchSource.includes(`name: '${pkg.name}'`), 'the bundle patch inserts the current package name')
+ok(patchSource.includes('id: team-janitor'), 'the plugin row id stays team-janitor (config continuity)')
+ok(clientSource.includes(`id: '${pkg.name}',`), 'the Web module id matches the package name')
 
 /* The removed tool must be gone from every shipped artefact, docs aside. */
 for (const file of ['lib/index.js', 'client.js', 'package.json', 'locale/en.json', 'locale/zh.json']) {

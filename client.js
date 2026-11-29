@@ -19,7 +19,7 @@
  */
 
 window.__ModuleLoader__.load({
-  id: 'dsh-team-janitor',
+  id: '@xian-yu-zhao/dsh-team-janitor',
   factory(require) {
     const React = require('react')
     const { useState, useEffect, useMemo } = React
