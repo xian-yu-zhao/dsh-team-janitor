@@ -36,11 +36,11 @@ npm install @xian-yu-zhao/dsh-team-janitor
 
 Or clone/download this repository and in DSH: **Plugins → Add plugin**, selecting the folder.
 
-Upgrading from the old name: the package moved to `@xian-yu-zhao/dsh-team-janitor` in 2.2.0, and the unscoped `dsh-team-janitor` (≤ 1.1.5) is deprecated in its favour. Reinstall with the scoped target; the tool names and the plugin row id (`team-janitor`) are unchanged, so existing per-row config keeps applying.
+Upgrading from the old name: the package moved to `@xian-yu-zhao/dsh-team-janitor` in 2.2.0, and the unscoped `dsh-team-janitor` (all versions, last 2.1.0) is deprecated in its favour. Reinstall with the scoped target; the tool names and the plugin row id (`team-janitor`) are unchanged, so existing per-row config keeps applying.
 
 After editing a linked checkout you do **not** need a full restart: disabling and re-enabling the plugin (`plugin_manager set_plugin … enabled=false`, then `enabled=true`) re-imports the Host half. A full DSH restart works too.
 
-**中文说明：** 首选 `plugin_manager install_bundle @xian-yu-zhao/dsh-team-janitor`；本地开发用 `link:` 指向仓库目录。旧的无 scope 名称 `dsh-team-janitor`（≤ 1.1.5）已弃用，换成带 scope 的名称重装即可——工具名与插件行 id `team-janitor` 都没变，原来的逐行配置继续生效。改完代码用两种办法之一让它生效：在 **Plugins** 里把插件禁用再启用（`plugin_manager set_plugin`，等价热重载），或者完全退出并重启 DSH。
+**中文说明：** 首选 `plugin_manager install_bundle @xian-yu-zhao/dsh-team-janitor`；本地开发用 `link:` 指向仓库目录。旧的无 scope 名称 `dsh-team-janitor`（全部版本，最后为 2.1.0）已弃用，换成带 scope 的名称重装即可——工具名与插件行 id `team-janitor` 都没变，原来的逐行配置继续生效。改完代码用两种办法之一让它生效：在 **Plugins** 里把插件禁用再启用（`plugin_manager set_plugin`，等价热重载），或者完全退出并重启 DSH。
 
 ## Requirements
 
@@ -130,7 +130,7 @@ closing is `archiveSession(id, { stopActivity: true })` → the registry writes 
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 
-- **2.2.0** — Scoped npm name: the package is now `@xian-yu-zhao/dsh-team-janitor`, published public (`publishConfig.access=public`). Same code, same three tools, same plugin row id `team-janitor`; only the install target, the Web module id and the tarball filename change. The unscoped `dsh-team-janitor` (≤ 1.1.5) is deprecated in favour of this name.
+- **2.2.0** — Scoped npm name: the package is now `@xian-yu-zhao/dsh-team-janitor`, published public (`publishConfig.access=public`). Same code, same three tools, same plugin row id `team-janitor`; only the install target, the Web module id and the tarball filename change. The unscoped `dsh-team-janitor` (all versions, last 2.1.0) is deprecated in favour of this name.
 - **2.1.0** — Results now survive a restart: the cache is mirrored to `<DSH_HOME>/team-janitor/results.json` (atomic writes, ~500ms coalescing, corrupt files quarantined), so a reloaded plugin still reports `done`/`failed`/`refused`/`aborted` instead of `unknown`. Opt out with `persistResults: false`. Wording fixes: `team_close` no longer says "slot released" (closing does not free capacity), and the competitor table marks unverified cells as 介绍页未提及.
 - **2.0.0** — **Breaking:** `team_sweep` removed (use `team_close`). `team_overview` is now a result view (`done`/`failed`/`refused`/`aborted`/`idle`/`closed`/`unknown`) built from a `subagent/end` result cache instead of residency (2.1.0 made that cache durable). All three tools are gated by `when` (only delegating agents and the tree root), and the three declarations fit in ~1.5k characters. Docs rewritten around "archive, don't delete".
 - **1.1.5** — Correctness pass + a real test suite: fixed a `team_sweep` that could close the caller, sibling rows in `closable`, self-restore, `prompt` on one-shot children, and cancellation reported as a verdict; one settlement poll per call.
