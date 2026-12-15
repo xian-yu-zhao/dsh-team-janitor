@@ -1,6 +1,35 @@
 # Changelog
 
-All notable changes to `@xian-yu-zhao/dsh-team-janitor`. 2.0.0 is the first release that changes the tool surface: `team_sweep` is gone.
+All notable changes to `@xian-yu-zhao/dsh-team-janitor`. 2.0.0 is the first release that changes the tool surface: `team_sweep` is gone; 3.0.0 drops the Web half and moves to the DSH 0.3 baseline.
+
+## 3.0.0 — DSH 0.3 baseline
+
+### Removed
+
+- **The Web half is gone.** `client.js`, the `dsh.client` manifest section and the `./client` export were removed, and with them the red **已清除 / Cleared** roster in the Web subagent menu. The slot it rendered into (`conversation.session.header.actions.subagent.footer`) disappeared with DSH's session-panel rework in 0.2.2-rc.3, and the maintainer chose not to migrate that dead end. The package is now one pure Host ESM module. `icon.svg` / the `./icon` export and the Plugins-page `locale/*.json` metadata stay.
+- **`when`-gated registration is gone.** `tools.register(definition, { when })`, `tools.definitions(agent)` and the `canManageTeam` / `DELEGATION` probe were removed: DSH 0.3 no longer honours `when`, which had silently declared all three tools to every agent, plain leaves included.
+- **`createdAt` / `watchingSince` idle detection is gone.** DSH 0.3 strips `createdAt` from `listDescendants` rows, so the old timestamp comparison cannot work.
+- **The `team-janitor:hygiene` runtime context is gone**, replaced by the scoped `tool:team-janitor` prompt section (see Changed).
+
+### Changed
+
+- **Baseline moves to DSH 0.3.0-rc.2 and the version gate is now declared.** `package.json` is `3.0.0` (removing the Web half plus the API baseline is breaking) and `engines.dsh` is `"^0.3.0-rc.2"`: a SemVer range compared with the DSH *package* version, accepting 0.3.0-rc.2 and later 0.3.x releases while rejecting 0.2.x / 0.4.0. A mismatched DSH now refuses the plugin with an explicit incompatible-version error instead of letting it degrade silently. The old "no `engines.dsh` on purpose" rationale (DSH compares the field against its package version, not the product number) is obsolete and removed from the docs.
+- **Declarations are per agent again — with `include` and events instead of `when`.** The three definitions enter the registry through one `tools.include(source)` whose pure-read `get` / `getAll` consult a `WeakMap` keyed by the agent object itself (the zero-dependency equivalent of DSH's `AgentToolRegistry`). `evaluate(agent)` fills the set at load (`agents.list()`) and on `agent/created`, `agent-preset/selected`, `subagent/start`, `subagent/provider-added` / `-removed` and `tools/change`. The rule is unchanged: tree root, or a delegation tool (`subagent*`) visible in the agent's scope. Default hidden, fail-closed (a probe error hides until the next event); a plain subagent never receives declarations, so only managing agents pay the ~1.5k characters; a preset `restrict({ deny: 'team_*' })` removes tools and nudge together.
+- **The hygiene nudge is a scoped prompt section.** `systemPrompt.section({ name: 'tool:team-janitor', order: getSectionOrder('TOOL_SUBAGENT') or 60, interpolate: false, text })` reads only `context.scope`, filters definitions with `tools.get(name, scope)`, and returns '' when scope is undefined or nothing is visible. It no longer registers a runtime `context` contribution and no longer reads `agent` / `toolSet`; `systemPrompt` stays optional.
+- **`idle` vs `unknown` now comes from observed starts.** `subagent/start` ids are kept in a bounded 1024-entry FIFO. No result + seen start ⇒ `idle`; no result + not seen (or evicted, or after a restart) ⇒ `unknown`. A `team_restore` that deletes a record leaves `idle` when the start was seen and `unknown` otherwise.
+- **`results.json` is unchanged.** Format `version: 1`, 256-entry cap, atomic temp+rename writes, ~500ms coalescing, `.corrupt` quarantine, `persistResults: false` opt-out: no migration needed from 2.x. Close/restore semantics, the single settlement poll and the 1500-character declaration budget are unchanged too.
+- **Docs rewritten for the 0.3 baseline.** The README drops the "Web UI: cleared marker" section; DETAIL drops the Web section and describes `include` / events, the scoped section, the start set, and the event-coverage boundary.
+
+### Fixed
+
+- **New members were misreported as `unknown`.** DSH 0.3's `listDescendants` no longer carries `createdAt`, so the 2.x `createdAt >= watchingSince` branch never matched and every member created while the plugin watched, with no result yet, showed `unknown`; the start-based set restores `idle`.
+- **Non-root managers lost the hygiene nudge.** `canManageTeam`'s second condition called `tools.definitions(agent)`, which is empty in 0.3, so only the tree root got the sentence. The section now asks `tools.get(name, scope)`, so any delegating agent gets it.
+- **The nudge could leak to plain subagents** on request-time context refresh / agent-less assembly: `canManageTeam(undefined)` failed open in 2.x. The section now returns '' without a scope and only advertises tools visible to that scope.
+- **Declarations leaked to every agent after the DSH 0.3 upgrade.** DSH 0.3 ignores `register(tool, { when })`, so even plain leaves paid ~1.5k extra characters per model step; per-agent sets restore "only declared to agents that can delegate".
+
+### Testing
+
+- `test/smoke.mjs` was rewritten around the new mechanism: registration asserts exactly one `tools.include` and the unscoped source view (three definitions); declaration tests cover root / delegating / plain agents, the `agent/created`, `agent-preset/selected`, `subagent/provider-added` / `-removed` and `tools/change` flips, fail-closed probe errors with self-healing, and a throwing `agent/created` listener; result tests add `subagent/start` → `idle` and no-start → `unknown`; hygiene tests drive the `systemPrompt.section` text with `{ scope }` only (root / delegating get sentences, plain gets '', a restricted set advertises only visible tools); store tests are kept; packaging assertions pin version `3.0.0`, `engines.dsh === '^0.3.0-rc.2'`, no `dsh.client`, no `./client` export, no `client.js`, no `@deepseek-ai` imports and the unchanged patch row id. The Web-half assertions are gone.
 
 ## 2.2.0 — scoped npm name
 

@@ -1,8 +1,8 @@
 {
   "name": "@xian-yu-zhao/dsh-team-janitor",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "type": "module",
-  "description": "Result-aware team cleanup for DeepSeek Harness: a model-facing outcome view of the subagent tree (done / failed / refused / aborted + last words) whose records survive restarts in one small file of its own, reversible archiving (close / restore — nothing is deleted), subtree-scoped, only declared to agents that can delegate, plus a per-conversation red 'cleared' marker in the Web subagent menu.",
+  "description": "Result-aware team cleanup for DeepSeek Harness: a model-facing outcome view of the subagent tree (done / failed / refused / aborted + last words) whose records survive restarts in one small file of its own, reversible archiving (close / restore — nothing is deleted), subtree-scoped, and declared only to agents that can delegate.",
   "author": "xian-yu-zhao",
   "license": "MIT",
   "homepage": "https://github.com/xian-yu-zhao/dsh-team-janitor#readme",
@@ -24,14 +24,12 @@
   ],
   "exports": {
     ".": "./lib/index.js",
-    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
     "lib/",
-    "client.js",
     "locale/",
     "docs/",
     "icon.svg",
@@ -42,12 +40,13 @@
     "package.json"
   ],
   "scripts": {
-    "check": "node --check lib/index.js && node --check client.js",
+    "check": "node --check lib/index.js",
     "test": "node test/smoke.mjs",
     "verify": "npm run check && npm test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.2"
   },
   "publishConfig": {
     "access": "public"
@@ -55,16 +54,6 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
-    },
-    "client": {
-      "platform": "web",
-      "inject": [
-        "@deepseek-ai/dsh-api-session-controller",
-        "@deepseek-ai/dsh-api-workspace-controller",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-subagent"
-      ]
     }
   }
 }

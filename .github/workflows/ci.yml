@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      - name: Syntax check (Host + browser halves)
+      - name: Syntax check (Host module)
         run: npm run check
 
       - name: Smoke test (fake Cordis context)

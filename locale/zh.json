@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "团队清理助手",
-    "description": "结果导向的团队清理：子代理树的结果视图（done / failed / refused / aborted + 收尾原话，补上 list_agents 的缺口）、可逆归档（关闭 / 恢复，不删除任何东西），以及网页端子代理菜单里按对话独立的红色「已清除」标记。",
+    "description": "结果导向的团队清理：子代理树的结果视图（done / failed / refused / aborted + 收尾原话，补上 list_agents 的缺口）与可逆归档（关闭 / 恢复，不删除任何东西）。纯 Host 插件；工具只向能派活的代理声明。结果落盘到 <DSH_HOME>/team-janitor/results.json。",
     "detail": "docs/DETAIL.md"
   }
 }
